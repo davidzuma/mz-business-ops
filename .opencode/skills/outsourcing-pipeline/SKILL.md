@@ -56,6 +56,11 @@ Rules:
    source file. Mark every inference (e.g. experience years estimated from the CV) as
    an estimate. Do not upgrade claims to fit the brief.
 4. Record the shortlist in `data/candidates/shortlists/<date>-<role-slug>.md`.
+5. When the user approves, draft the shortlist email for the client from
+   `templates/emails/shortlist-email-en.md` or `shortlist-email-es.md` (match the
+   client's language). Present **exactly three anonymized profiles at client rates** so
+   the client chooses; full CVs go out only after they pick. Save drafts in
+   `data/emails/`. Nothing is sent without explicit human confirmation.
 
 ## Stage 3 — Client-facing deck
 
