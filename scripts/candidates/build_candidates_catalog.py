@@ -73,6 +73,7 @@ COLUMNS = [
     "experience_years",
     "summary",
     "salary_expectation_eur",
+    "hourly_rate_eur",
     "source_files",
     "sha256_primary",
     "received_on",
@@ -272,6 +273,14 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
         received = ""
         if primary and (RAW / primary).is_file():
             received = received_date(RAW / primary)
+        # MZtech pricing rule: yearly salary = hourly rate x 8h x 220 days (=1760h).
+        hourly = ""
+        try:
+            salary = float(row.get("salary_expectation_eur"))
+        except (TypeError, ValueError):
+            salary = None
+        if salary is not None:
+            hourly = round(salary / (8 * 220), 2)
         final.append(
             {
                 "candidate_id": cid,
@@ -292,6 +301,7 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
                 "salary_expectation_eur": row.get("salary_expectation_eur")
                 if row.get("salary_expectation_eur") is not None
                 else "",
+                "hourly_rate_eur": hourly,
                 "source_files": "; ".join(sorted(set(row["source_files"]))),
                 "sha256_primary": digest,
                 "received_on": received,

@@ -67,6 +67,14 @@ For the shortlisted candidates the user wants to present, follow the
 When the client asks for commercial terms, follow the `proposal` skill
 (branded 16:9 PDF from a JSON content file, Ebro Fleet Control reference).
 
+### Pricing rule
+
+MZtech conversion rule: **yearly salary = hourly rate × 8 h × 220 days (= 1,760 h)**,
+i.e. `hourly_rate = yearly_salary / 1760`. The catalog script applies it automatically:
+`candidates_master.csv` carries an `hourly_rate_eur` column (2 decimals) computed from
+each candidate's stated salary expectation. This is the **cost rate** — any MZtech
+margin/markup is applied separately by the user and must never be inferred.
+
 ## Stage 5 — Follow-up and state
 
 - The master CSV is a **lookup**, not a deal tracker: it stays reproducible from raw
