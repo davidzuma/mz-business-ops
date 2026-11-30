@@ -13,7 +13,7 @@ Shortlist email template (English). Usage:
 
 Hi {{client_name}},
 
-Thank you for your trust. For your need of **{{headcount}} {{role_title}} profiles**, I went through our qualified candidate base and I am proposing three available profiles, ready to start:
+For your need of **{{headcount}} {{role_title}} profiles**, I am proposing three available profiles, ready to start:
 
 **Profile 1 — {{profile_1_title}} — {{profile_1_rate}} €/h**
 
@@ -27,15 +27,13 @@ Thank you for your trust. For your need of **{{headcount}} {{role_title}} profil
 
 {{profile_3_description}}
 
-You only need to pick the ones that fit — we move forward with your choice.
 
 **Terms:**
 
-- Rates in €/h, B2B invoicing through MZtech.
 - As always, a no-cost trial period: if the resource is not a fit, we do not invoice.
 - All profiles are based in Spain and available to start as soon as the project is confirmed.
 
-If you like them, I will send over the full CVs and coordinate interviews this week. And if you would rather adjust the mix (more weight on a specific tech or seniority), let me know and I will prepare alternatives from our base.
+If you like them, I will send over the full CVs and coordinate interviews this week. 
 
 Best regards,
 

@@ -13,7 +13,7 @@ Plantilla de email de shortlist (español). Uso:
 
 Hola {{client_name}},
 
-Gracias por la confianza. Para vuestra necesidad de **{{headcount}} perfiles de {{role_title}}**, he revisado nuestra base de candidatos cualificados y os propongo tres perfiles disponibles, listos para incorporación:
+Para vuestra necesidad de **{{headcount}} perfiles de {{role_title}}**, os propongo tres perfiles disponibles, listos para incorporación:
 
 **Perfil 1 — {{profile_1_title}} — {{profile_1_rate}} €/h**
 
@@ -27,15 +27,13 @@ Gracias por la confianza. Para vuestra necesidad de **{{headcount}} perfiles de 
 
 {{profile_3_description}}
 
-Solo tenéis que elegir los que mejor encajen y avanzamos con esa selección.
 
 **Condiciones:**
 
-- Tarifas en €/hora, facturación B2B por MZtech.
 - Como siempre, periodo de prueba sin coste: si el recurso no os encaja, no emitimos factura.
 - Los tres perfiles están en España y con disponibilidad para empezar en cuanto se confirme el proyecto.
 
-Si os encajan, os mando los CVs completos y coordinamos entrevistas esta misma semana. Y si preferís ajustar el mix (más peso en una tecnología concreta o en seniority), decídmelo y os preparo alternativas de nuestra base.
+Si os encajan, os mando los CVs completos y coordinamos entrevistas esta misma semana.
 
 Un saludo,
 
