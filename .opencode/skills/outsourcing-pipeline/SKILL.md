@@ -74,8 +74,9 @@ MZtech conversion rules:
 1. **Yearly salary = hourly cost rate × 8 h × 220 days (= 1,760 h)**, i.e.
    `hourly_cost = yearly_salary / 1760`. The catalog script computes it automatically
    (`hourly_rate_eur`, 2 decimals).
-2. **Client rate = max(25, ceil(hourly_cost))** — rounded UP to a whole euro, never
-   below the 25 EUR/h floor. The script emits it as `client_rate_eur`. Send only this
+2. **Client rate = max(25, ceil(hourly_cost × 1.75))** — the 1.75× factor covers layout
+   buffer, leave, taxes and profit; the result is rounded UP to a whole euro with a
+   25 EUR/h floor. The script emits it as `client_rate_eur`. Send only this
    rate to clients; never present the cost rate unless the user explicitly asks.
 3. Any other markup beyond this rule is applied by the user and must never be inferred.
 

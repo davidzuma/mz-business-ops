@@ -276,7 +276,8 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
         if primary and (RAW / primary).is_file():
             received = received_date(RAW / primary)
         # MZtech pricing rule: yearly salary = hourly rate x 8h x 220 days (=1760h).
-        # Client rate: round the cost rate UP to a whole euro, floor of 25 EUR/h.
+        # Client rate: cost rate x 1.75 (buffer for layout, leave, taxes and profit),
+        # rounded UP to a whole euro, floor of 25 EUR/h.
         hourly = ""
         client_rate = ""
         try:
@@ -285,7 +286,7 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
             salary = None
         if salary is not None:
             hourly = round(salary / (8 * 220), 2)
-            client_rate = max(25, math.ceil(salary / (8 * 220)))
+            client_rate = max(25, math.ceil(salary / (8 * 220) * 1.75))
         final.append(
             {
                 "candidate_id": cid,
