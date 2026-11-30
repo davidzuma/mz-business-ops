@@ -76,27 +76,45 @@ availability confirmed, work authorization checked, salary expectation recorded.
 
 ## 4. Demand engine (how to get opportunities)
 
-Ranked by expected conversion, cheapest first:
+**Current focus: NEW clients.** The existing 10k/month client has no current need for
+the bench. The motion is trigger-based prospecting: companies that are actively hiring
+Databricks/Azure/cloud profiles in Spain already have the need and the budget pain —
+approach them while the posting is live.
 
-1. **Current client(s) of the 10k contract** — the Capgemini-style draft email already
-   exists; the client knows and trusts the work. Offer 1-2 profiles as an extension.
-   Highest probability first placement. David sends personally.
-2. **Warm network:** former employers/colleagues (Accenture, energy sector, Málaga
-   ecosystem), Capgemini contact, LinkedIn company page. Recruiter prepares drafts
-   from the ES/EN templates; David sends (his name converts better).
-3. **LinkedIn outbound (recruiter):** 10-15 CTO/Engineering-head contacts/week in
-   Andalucía + Spain mid-market, offering specific profiles (not generic services).
-4. **Inbound (mztech.es):** the site already sells "senior team beside your team";
-   add no hard sell — the outsourcing line rides on the existing positioning.
-   Optional later: a dedicated landing section with anonymized profile cards.
-5. **Later (only after 3+ placements):** freelance marketplaces and partnerships with
-   larger consultancies that need niche overflow (the Capgemini route formalized).
+**The system (recruiter runs it, David sends the important ones):**
+
+1. **Weekly job scan (recruiter, fixed 1h slot):** scan Tecnoempleo, LinkedIn Jobs and
+   InfoJobs for Databricks / Azure / cloud / AI roles in Spain. Every hit becomes a row
+   in `data/clients/prospects.csv` with the posting as the trigger and a target contact
+   role. Two segments:
+   - **Consultancies** (Baoss, Serem, Arelance, CONVOTIS, Talan, PANEL, UST...): they
+     win projects and need deployable profiles fast. Easiest yes, fastest cycle —
+     *first wins here*.
+   - **End clients** (banks, energy, pharma, industry: Camlin, Técnicas Reunidas, BME,
+     MET, BASF...): slower, bigger margin potential; David handles these personally.
+2. **First touch** from `templates/emails/first-touch-{es,en}.md`: name their trigger
+   specifically, offer a 48h shortlist of 2-3 verified Spain-based profiles, no rates
+   yet, no-cost trial as the differentiator. Log every touch in `prospects.csv`.
+3. **On interest:** shortlist email (`shortlist-email-{es,en}.md`) + anonymized profile
+   deck (profile-deck skill) + full CVs after they pick.
+4. **Follow-up:** once (after 5-7 working days), then park. Never push past one follow-up.
+
+**Seed list:** 15 accounts already in `data/clients/prospects.csv` (11 actionable, 2
+parked for Q1) taken from live postings observed 2026-11-30. Verify contact names on
+LinkedIn before each send.
+
+**Funnel math (10 touches/week: 8 recruiter + 2 David):**
+
+- ~2-3 replies/week -> 1-2 first meetings/week
+- 1 shortlist or deck per 2 meetings
+- 1 new client per 4-8 meetings
+- Expectation: first external client within 6-10 weeks, 2-3 active clients by month 6.
 
 Weekly rhythm (45 min/day, ~3.5 h + recruiter time):
 
 | Day | David (45 min) |
 |---|---|
-| Mon | Review `pipeline.md` + replies; decide the week's 3 sends |
+| Mon | Review `pipeline.md` + prospects.csv; pick the week's 2 personal sends (end clients) |
 | Tue-Thu | Send/pursue 1-2 concrete outreach emails or calls (drafts ready from recruiter) |
 | Fri | Metrics + follow-ups (below), instruct recruiter on next week's drafts |
 
@@ -104,10 +122,10 @@ Weekly rhythm (45 min/day, ~3.5 h + recruiter time):
 
 | Weeks | Milestone |
 |---|---|
-| 1-2 | Catalog complete (done); legal structure confirmed with gestor; shortlist email sent to current client + 2 warm contacts |
-| 3-6 | 10-15 outreach conversations; 2+ client presentations (profile deck); first placement signed |
+| 1-2 | Catalog complete (done); legal structure confirmed with gestor; first-touch sent to 8-10 accounts from prospects.csv (consultancies first); warm network mapped |
+| 3-6 | 15-25 first touches sent; 3-5 first meetings; 1-2 shortlists or decks delivered; first placement signed (internal client or new client) |
 | 7-10 | First profile productive; invoice cycle running; ask for a second seat + referral |
-| 11-13 | Second shortlist out to 2 new clients; catalog refreshed with new batch; review economics vs plan |
+| 11-13 | 2-3 active client conversations; catalog refreshed with new batch; review economics vs plan |
 
 ## 6. KPIs (tracked in `data/candidates/pipeline.md`)
 
