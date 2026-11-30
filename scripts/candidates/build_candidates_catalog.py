@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -74,6 +75,7 @@ COLUMNS = [
     "summary",
     "salary_expectation_eur",
     "hourly_rate_eur",
+    "client_rate_eur",
     "source_files",
     "sha256_primary",
     "received_on",
@@ -274,13 +276,16 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
         if primary and (RAW / primary).is_file():
             received = received_date(RAW / primary)
         # MZtech pricing rule: yearly salary = hourly rate x 8h x 220 days (=1760h).
+        # Client rate: round the cost rate UP to a whole euro, floor of 25 EUR/h.
         hourly = ""
+        client_rate = ""
         try:
             salary = float(row.get("salary_expectation_eur"))
         except (TypeError, ValueError):
             salary = None
         if salary is not None:
             hourly = round(salary / (8 * 220), 2)
+            client_rate = max(25, math.ceil(salary / (8 * 220)))
         final.append(
             {
                 "candidate_id": cid,
@@ -302,6 +307,7 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
                 if row.get("salary_expectation_eur") is not None
                 else "",
                 "hourly_rate_eur": hourly,
+                "client_rate_eur": client_rate,
                 "source_files": "; ".join(sorted(set(row["source_files"]))),
                 "sha256_primary": digest,
                 "received_on": received,

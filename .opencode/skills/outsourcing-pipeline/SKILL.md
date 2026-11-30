@@ -69,11 +69,15 @@ When the client asks for commercial terms, follow the `proposal` skill
 
 ### Pricing rule
 
-MZtech conversion rule: **yearly salary = hourly rate × 8 h × 220 days (= 1,760 h)**,
-i.e. `hourly_rate = yearly_salary / 1760`. The catalog script applies it automatically:
-`candidates_master.csv` carries an `hourly_rate_eur` column (2 decimals) computed from
-each candidate's stated salary expectation. This is the **cost rate** — any MZtech
-margin/markup is applied separately by the user and must never be inferred.
+MZtech conversion rules:
+
+1. **Yearly salary = hourly cost rate × 8 h × 220 days (= 1,760 h)**, i.e.
+   `hourly_cost = yearly_salary / 1760`. The catalog script computes it automatically
+   (`hourly_rate_eur`, 2 decimals).
+2. **Client rate = max(25, ceil(hourly_cost))** — rounded UP to a whole euro, never
+   below the 25 EUR/h floor. The script emits it as `client_rate_eur`. Send only this
+   rate to clients; never present the cost rate unless the user explicitly asks.
+3. Any other markup beyond this rule is applied by the user and must never be inferred.
 
 ## Stage 5 — Follow-up and state
 
