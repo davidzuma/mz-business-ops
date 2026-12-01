@@ -63,6 +63,7 @@ COLUMNS = [
     "candidate_id",
     "name",
     "category",
+    "profile_type",
     "role_title",
     "location",
     "email",
@@ -168,6 +169,7 @@ def rows_from_databricks() -> list[dict]:
             {
                 "name": name,
                 "category": "data-engineer-databricks",
+                "profile_type": "Data Engineer (Databricks)",
                 "role_title": "Data Engineer (Databricks)",
                 "location": None,
                 "email": r["Correo"].strip() or None,
@@ -195,6 +197,7 @@ def rows_from_senior_cloud() -> list[dict]:
             {
                 "name": name,
                 "category": "senior-cloud-engineers",
+                "profile_type": "Cloud / Platform Engineer",
                 "role_title": r["Role / Title"].strip() or None,
                 "location": r["Location"].strip() or None,
                 "email": r["Email"].strip() or None,
@@ -223,6 +226,7 @@ def rows_from_profiles(idx: dict[str, str]) -> list[dict]:
             {
                 "name": p.get("name"),
                 "category": p.get("category", "mixed"),
+                "profile_type": p.get("profile_type") or "",
                 "role_title": p.get("role_title"),
                 "location": p.get("location"),
                 "email": p.get("email"),
