@@ -309,6 +309,7 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
                 "candidate_id": cid,
                 "name": row["name"],
                 "category": row["category"],
+                "profile_type": row.get("profile_type") or "",
                 "role_title": row.get("role_title") or "",
                 "location": row.get("location") or "",
                 "email": row.get("email") or "",
