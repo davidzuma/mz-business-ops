@@ -283,6 +283,7 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
         for field, value in overrides.get(cid, {}).items():
             if field in ("phone", "email", "linkedin", "location", "notes") or field in COLUMNS:
                 row[field] = value
+        client_rate_override = overrides.get(cid, {}).get("client_rate_eur")
         primary = row["source_files"][0] if row["source_files"] else ""
         digest = ""
         if primary:
@@ -304,6 +305,8 @@ def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
         if salary is not None:
             hourly = round(salary / (8 * 220), 2)
             client_rate = max(25, math.ceil(salary / (8 * 220) * 1.75))
+        if client_rate_override not in (None, ""):
+            client_rate = client_rate_override
         final.append(
             {
                 "candidate_id": cid,
