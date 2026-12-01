@@ -157,8 +157,28 @@ def main() -> int:
         "<th>Status</th></tr>" + "".join(trs) + "</table>"
     )
 
+    # Client-ready candidates: interviewed or friends/references (first section shown)
+    client_rows = []
+    for r in rows:
+        raw = roster_status.get(r["name"], "not interviewed")
+        low = raw.lower()
+        if low.startswith("interviewed") or low.startswith("reference"):
+            rate = (r["client_rate_eur"] + " €/h") if r["client_rate_eur"] else "rate TBD"
+            tag = "interviewed" if low.startswith("interviewed") else "reference"
+            junior = " · junior card" if "junior" in low else ""
+            good = " · good" if "good" in low else ""
+            client_rows.append(
+                f'<div class="row"><span>{html.escape(r["name"])}'
+                f' ({html.escape(r["profile_type"])})</span>'
+                f'<span><b>{rate}</b>{junior}{good} <span class="st gr">{tag}</span></span></div>'
+            )
+    client_ready_box = (
+        f'<div class="box"><h2>Ready to introduce to clients · {len(client_rows)}</h2>{"".join(client_rows)}</div>'
+    ) if client_rows else ""
+
     in_motion = (
-        "".join(interviewed)
+        client_ready_box
+        + "".join(interviewed)
         + "".join(references)
         + "".join(
             f'<div class="row"><span>{html.escape(n)} (42 €/h, 3+ yrs) — junior card</span>'
