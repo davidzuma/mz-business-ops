@@ -152,13 +152,14 @@ def main() -> int:
     for r in rows:
         raw = roster_status.get(r["name"], "not interviewed")
         label, cls = classify(raw)
+        clean = re.sub(r"\*", "", raw).strip().lower()
         rate = (r["client_rate_eur"] + " €/h") if r["client_rate_eur"] else "—"
         yrs = (r["experience_years"] + " yrs") if r["experience_years"] else "—"
         tr = (
             f"<tr><td><b>{html.escape(r['name'])}</b></td><td>{html.escape(r['profile_type'])}</td>"
             f"<td>{yrs}</td><td>{rate}</td><td><span class='st {cls}'>{html.escape(label)}</span></td></tr>"
         )
-        (green_rows if (raw.lower().startswith("interviewed") or raw.lower().startswith("reference")) else other_rows).append(tr)
+        (green_rows if (clean.startswith("interviewed") or clean.startswith("reference")) else other_rows).append(tr)
 
     def build_table(trs):
         return (
