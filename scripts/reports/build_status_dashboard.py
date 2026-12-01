@@ -147,43 +147,37 @@ def main() -> int:
         return (green, type_order.get(r["profile_type"], 99), r["name"])
     rows.sort(key=sort_key)
 
-    trs = []
+    # Split roster: green (offerable) vs the rest — rendered as two separate tables
+    green_rows, other_rows = [], []
     for r in rows:
         raw = roster_status.get(r["name"], "not interviewed")
         label, cls = classify(raw)
         rate = (r["client_rate_eur"] + " €/h") if r["client_rate_eur"] else "—"
         yrs = (r["experience_years"] + " yrs") if r["experience_years"] else "—"
-        trs.append(
+        tr = (
             f"<tr><td><b>{html.escape(r['name'])}</b></td><td>{html.escape(r['profile_type'])}</td>"
             f"<td>{yrs}</td><td>{rate}</td><td><span class='st {cls}'>{html.escape(label)}</span></td></tr>"
         )
-    roster_table = (
-        "<table><tr><th>Candidate</th><th>Profile</th><th>YOE</th><th>Client rate</th>"
-        "<th>Status</th></tr>" + "".join(trs) + "</table>"
+        (green_rows if (raw.lower().startswith("interviewed") or raw.lower().startswith("reference")) else other_rows).append(tr)
+
+    def build_table(trs):
+        return (
+            "<table><tr><th>Candidate</th><th>Profile</th><th>YOE</th><th>Client rate</th>"
+            "<th>Status</th></tr>" + "".join(trs) + "</table>"
+        )
+
+    roster_html = (
+        f'<div class="box"><h2>Ready to introduce to clients · {len(green_rows)}</h2>'
+        f'{build_table(green_rows)}'
+        f'<div class="n" style="margin-top:8px">Rates: client rate = salary ÷ 1,760 × 1.75, rounded up, floor 25 €/h. Missing rate = not stated yet.</div></div>'
+        f'<div class="box"><h2>Rest of the bench · {len(other_rows)}</h2>'
+        f'{build_table(other_rows)}</div>'
     )
 
-    # Client-ready candidates: interviewed or friends/references (first section shown)
-    client_rows = []
-    for r in rows:
-        raw = roster_status.get(r["name"], "not interviewed")
-        low = raw.lower()
-        if low.startswith("interviewed") or low.startswith("reference"):
-            rate = (r["client_rate_eur"] + " €/h") if r["client_rate_eur"] else "rate TBD"
-            tag = "interviewed" if low.startswith("interviewed") else "reference"
-            junior = " · junior card" if "junior" in low else ""
-            good = " · good" if "good" in low else ""
-            client_rows.append(
-                f'<div class="row"><span>{html.escape(r["name"])}'
-                f' ({html.escape(r["profile_type"])})</span>'
-                f'<span><b>{rate}</b>{junior}{good} <span class="st gr">{tag}</span></span></div>'
-            )
-    client_ready_box = (
-        f'<div class="box"><h2>Ready to introduce to clients · {len(client_rows)}</h2>{"".join(client_rows)}</div>'
-    ) if client_rows else ""
+    # Client-ready candidates are rendered as their own table below (see roster_html)
 
     in_motion = (
-        client_ready_box
-        + "".join(interviewed)
+        "".join(interviewed)
         + "".join(references)
         + "".join(
             f'<div class="row"><span>{html.escape(n)} (42 €/h, 3+ yrs) — junior card</span>'
@@ -217,11 +211,7 @@ def main() -> int:
     {in_motion}
   </div>
 
-  <div class="box">
-    <h2>All profiles · {len(rows)} candidates</h2>
-    {roster_table}
-    <div class="n" style="margin-top:8px">YOE extracted from CVs (Dec 2026). Missing rate = salary expectation not stated yet.</div>
-  </div>
+  {roster_html}
 
   <div class="box">
     <h2>Next</h2>
