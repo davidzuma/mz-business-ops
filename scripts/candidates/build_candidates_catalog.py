@@ -262,10 +262,23 @@ def merge_duplicates(rows: list[dict]) -> list[dict]:
     return [merged[k] for k in order]
 
 
+def load_overrides() -> dict[str, dict]:
+    """Manual contact corrections keyed by candidate_id (phone, email, notes...)."""
+    path = REPO / "data" / "candidates" / "contact-overrides.json"
+    if not path.is_file():
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return {k: v for k, v in raw.items() if not k.startswith("_")}
+
+
 def finalize(rows: list[dict], hashes: dict[str, list[str]]) -> list[dict]:
+    overrides = load_overrides()
     final = []
     for row in rows:
         cid = slug(row["name"])
+        for field, value in overrides.get(cid, {}).items():
+            if field in ("phone", "email", "linkedin", "location", "notes") or field in COLUMNS:
+                row[field] = value
         primary = row["source_files"][0] if row["source_files"] else ""
         digest = ""
         if primary:
