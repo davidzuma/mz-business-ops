@@ -37,16 +37,17 @@ confirmed, a reference is added, first touches are sent, or the catalog is rebui
 
 ## Editing the dashboard content
 
-Static week-by-week items live as constants at the top of
-`scripts/reports/build_status_dashboard.py`:
+**The dashboard structure is fixed and the script must not be edited.** Only data
+changes, in these places:
 
-- `PENDING_FIRST_TOUCHES` — outreach drafts awaiting send (e.g. Baoss, Arelance).
-  Remove a line when the touch is sent; log the send in `data/clients/prospects.csv`.
-- `NEXT_ACTIONS` — the "Next" checklist.
-- `REFERENCE_BLURBS` — one-line context for reference-status candidates.
+| What changes | Where to edit |
+|---|---|
+| Week-to-week items (pending first touches, next actions) | `data/outsourcing/dashboard-config.json` |
+| Candidate statuses (interviewed / reference / scheduling) | roster tables in `data/candidates/pipeline.md` |
+| Rates, YOE, contact data | `data/candidates/profiles/*.json` or `data/candidates/contact-overrides.json`, then rebuild the catalog |
 
-Everything else (roster, YOE, rates, interview/reference statuses) is generated from
-the catalog and pipeline files — never edit the HTML by hand.
+Remove a pending first touch from the config when the email is sent, and log the send
+in `data/clients/prospects.csv`.
 
 ## Data sources & rules
 
