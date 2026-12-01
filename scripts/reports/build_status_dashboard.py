@@ -140,7 +140,12 @@ def main() -> int:
     type_order = {}
     for i, r in enumerate(rows):
         type_order.setdefault(r["profile_type"], len(type_order))
-    rows.sort(key=lambda r: (type_order.get(r["profile_type"], 99), r["name"]))
+    raw_status_by_name = roster_status
+    def sort_key(r):
+        raw = raw_status_by_name.get(r["name"], "not interviewed").lower()
+        green = 0 if (raw.startswith("interviewed") or raw.startswith("reference")) else 1
+        return (green, type_order.get(r["profile_type"], 99), r["name"])
+    rows.sort(key=sort_key)
 
     trs = []
     for r in rows:
