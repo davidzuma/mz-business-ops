@@ -74,6 +74,29 @@ catalog builder script, and the SOP. Roles:
 Quality bar (this is what the client rate pays for): CV verified against claims,
 availability confirmed, work authorization checked, salary expectation recorded.
 
+### Sourcing channels (LinkedIn is one of several — it is the expensive one)
+
+LinkedIn Recruiter (700+ EUR/mo) and Sales Navigator (~100 EUR/mo) are too heavy while
+scaling the bench. Ranked channel mix, cheapest/highest-ROI first:
+
+1. **Referral program** — 500-1,000 EUR paid only on successful placement. Offer it to
+   every placed profile and every engineer in David's network. Highest conversion,
+   zero fixed cost.
+2. **Malt.es** — Spain's biggest freelance IT marketplace. Freelance profiles with
+   public rates are exactly the B2B bench profile; free to browse, contact per credit.
+3. **Inbound via own posting** — post "Senior Data Engineer (freelance/B2B)" on
+   Tecnoempleo (first posting free for new companies) and InfoJobs. Inbound CVs arrive
+   pre-qualified against your own brief.
+4. **Tecnoempleo / InfoJobs CV databases** — Spain-specific CV search, pay per use;
+   much cheaper than LinkedIn Recruiter for Spanish senior profiles.
+5. **Local communities** — PyData/Python Málaga, GDG Málaga, Málaga TechPark events:
+   one sponsorship or talk beats weeks of cold messaging, and it feeds the mztech.es
+   brand at the same time.
+6. **GitHub + Databricks Community** — find people publishing PySpark/Databricks repos
+   or active in Spain-filtered community forums; reach them by email, not LinkedIn.
+7. **LinkedIn (free tier only)** — reserve it for David's 2/week personal touches;
+   never license it for volume sourcing.
+
 ## 4. Demand engine (how to get opportunities)
 
 **Current focus: NEW clients.** The existing 10k/month client has no current need for
@@ -83,15 +106,21 @@ approach them while the posting is live.
 
 **The system (recruiter runs it, David sends the important ones):**
 
-1. **Weekly job scan (recruiter, fixed 1h slot):** scan Tecnoempleo, LinkedIn Jobs and
-   InfoJobs for Databricks / Azure / cloud / AI roles in Spain. Every hit becomes a row
-   in `data/clients/prospects.csv` with the posting as the trigger and a target contact
-   role. Two segments:
+1. **Weekly job scan (recruiter, fixed 1h slot):** scan Tecnoempleo, InfoJobs and
+   **Hiring Café** (free aggregator of LinkedIn/Indeed/company postings — no LinkedIn
+   account needed) for Databricks / Azure / cloud / AI roles in Spain. Every hit becomes
+   a row in `data/clients/prospects.csv` with the posting as the trigger and a target
+   contact role. Two segments:
    - **Consultancies** (Baoss, Serem, Arelance, CONVOTIS, Talan, PANEL, UST...): they
      win projects and need deployable profiles fast. Easiest yes, fastest cycle —
      *first wins here*.
    - **End clients** (banks, energy, pharma, industry: Camlin, Técnicas Reunidas, BME,
      MET, BASF...): slower, bigger margin potential; David handles these personally.
+2. **Partner directories as a standing lead source (recruiter):** the Databricks
+   partner directory lists Spanish Databricks consultancies (Bluetab, SDG Group,
+   Keepler, Plain Concepts...) that constantly need certified DEs; Microsoft and AWS
+   partner finders do the same for the cloud bench. Málaga TechPark's public directory
+   (600+ local tech companies) feeds the local face-to-face channel. All free.
 2. **First touch** from `templates/emails/first-touch-{es,en}.md`: name their trigger
    specifically, offer a 48h shortlist of 2-3 verified Spain-based profiles, no rates
    yet, no-cost trial as the differentiator. Log every touch in `prospects.csv`.
