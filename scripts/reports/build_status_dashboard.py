@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Regenerate the MZtech outsourcing quick-status dashboard.
 
-Inputs (all inside the repo):
-  data/candidates/candidates_master.csv   catalog (profile_type, YOE, rates)
-  data/candidates/pipeline.md             roster statuses (interviewed/reference/scheduling)
-  data/clients/prospects.csv              prospect accounts
+The dashboard STRUCTURE is fixed — only the data changes. Inputs (all inside the repo):
+
+  data/candidates/candidates_master.csv     catalog (profile_type, YOE, rates)
+  data/candidates/pipeline.md               roster statuses (interviewed/reference/scheduling)
+  data/outsourcing/dashboard-config.json    week-to-week items (pending touches, next actions)
 
 Output:
   data/reports/outsourcing-quick-status.html  single-file dashboard (internal use only)
 
-Deterministic: same inputs -> same HTML. Edit the PENDING_FIRST_TOUCHES and
-NEXT_ACTIONS constants below when the week's actions change.
+Do not edit this script to change content: edit the data files above, then rerun.
 
 Stdlib only.
 """
@@ -18,6 +18,7 @@ Stdlib only.
 from __future__ import annotations
 
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -25,26 +26,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 MASTER = REPO / "data" / "candidates" / "candidates_master.csv"
 PIPELINE = REPO / "data" / "candidates" / "pipeline.md"
+CONFIG = REPO / "data" / "outsourcing" / "dashboard-config.json"
 OUT = REPO / "data" / "reports" / "outsourcing-quick-status.html"
-
-# --- Editable week-by-week constants -----------------------------------------
-PENDING_FIRST_TOUCHES = [
-    "Baoss first touch — 6 live Databricks/data roles",
-    "Arelance first touch — Málaga Databricks 45–54k",
-]
-NEXT_ACTIONS = [
-    "Interviews done → shortlist out to Baoss + Arelance",
-    "First external client expected in 6–10 weeks",
-]
-# Short blurbs for reference-status candidates (name -> context snippet)
-REFERENCE_BLURBS = {
-    "Gastón-Manuel Martín Carmona": "Risk/Quant, Unicaja/Marbill",
-    "Juan Altamirano Martín": "Data/BI, Bluetab banking",
-    "Juan José Gil Cortés": "Senior DE, Deloitte, 5 yrs Databricks",
-    "Víctor Miguel Gallardo Fuentes": "Databricks certified + AI",
-    "Jose Miguel Arana": "AI/ML Lead, HAICKERS + Trion",
-}
-# -----------------------------------------------------------------------------
 
 CSS = """
   body{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;background:#f6f8fb;color:#1a2332;padding:24px;line-height:1.5}
@@ -94,12 +77,21 @@ def classify(raw_status: str) -> tuple[str, str]:
     return "Not interviewed", "g"
 
 
+def load_config() -> dict:
+    if not CONFIG.is_file():
+        return {"pending_first_touches": [], "next_actions": []}
+    return json.loads(CONFIG.read_text(encoding="utf-8"))
+
+
 def main() -> int:
     import csv
     if not MASTER.is_file() or not PIPELINE.is_file():
         print("ERROR: catalog or pipeline missing; run the candidates catalog build first.",
               file=sys.stderr)
         return 1
+    config = load_config()
+    pending_first_touches = config.get("pending_first_touches", [])
+    next_actions = config.get("next_actions", [])
 
     roster_status = parse_pipeline_statuses()
     rows = list(csv.DictReader(MASTER.open(encoding="utf-8")))
@@ -125,7 +117,7 @@ def main() -> int:
         elif low.startswith("reference") and "junior" in low:
             junior.append(r["name"])
         elif low.startswith("reference"):
-            blurb = REFERENCE_BLURBS.get(r["name"], html.escape(r["profile_type"]))
+            blurb = html.escape(r["profile_type"])
             references.append(
                 f'<div class="row"><span>{html.escape(r["name"])} ({blurb})</span>'
                 f'<span class="st gr">reference · rate TBD</span></div>'
@@ -188,11 +180,11 @@ def main() -> int:
            f'<span class="st b">recruiter</span></div>' if scheduling else "")
         + "".join(
             f'<div class="row"><span>{html.escape(x)}</span><span class="st a">draft pending</span></div>'
-            for x in PENDING_FIRST_TOUCHES
+            for x in pending_first_touches
         )
     )
 
-    next_html = "".join(f"<li>{html.escape(x)}</li>" for x in NEXT_ACTIONS)
+    next_html = "".join(f"<li>{html.escape(x)}</li>" for x in next_actions)
 
     doc = f"""<!DOCTYPE html>
 <html lang="en">
