@@ -33,7 +33,7 @@ def main():
             ["rsvg-convert", "--format=pdf", f"--output={rgb_pdf}", str(svg)], check=True
         )
         subprocess.run(
-            ["gs", "-o", str(cmyk_pdf), "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.4",
+            ["gs", "-o", str(cmyk_pdf), "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.3",
              "-sColorConversionStrategy=CMYK", "-dProcessColorModel=/DeviceCMYK",
              "-dPDFSETTINGS=/prepress", str(rgb_pdf)],
             check=True, capture_output=True,
