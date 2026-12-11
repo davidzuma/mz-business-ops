@@ -23,7 +23,7 @@ NAVY, BLUE, CYAN, SKY = "#282769", "#1a407e", "#178dc2", "#16add8"
 W, H = 2362, 945  # 200 x 80 mm at 300 dpi
 
 
-def outline(text: str, size: float, color, tf: float = -0.02):
+def outline(text: str, size: float, color, tf: float = -0.02, ox: float = 0.0, oy: float = 0.0):
     font = TTFont(FONT)
     gs = font.getGlyphSet()
     cmap = font.getBestCmap()
@@ -36,7 +36,7 @@ def outline(text: str, size: float, color, tf: float = -0.02):
         gs[cmap[ord(ch)]].draw(pen)
         c = color[i] if isinstance(color, list) else color
         parts.append(
-            f'<path transform="translate({x:.2f},0) scale({s:.6f},{-s:.6f})" '
+            f'<path transform="translate({ox + x:.2f},{oy:.2f}) scale({s:.6f},{-s:.6f})" '
             f'd="{pen.getCommands()}" fill="{c}"/>'
         )
         x += hmtx[cmap[ord(ch)]][0] * s + tf * size
@@ -52,11 +52,13 @@ def mark(pillar: str, check: str = "url(#check)"):
     )
 
 
-# Lockup internal coordinates, identical to assets/brand/logo/lockup.svg
-LW, LH = 465, 168
+# Lockup internal coordinates: mark + "MZtech" + ".es" (cyan->sky gradient
+# applied via a clip rect spanning exactly the suffix bbox)
 MAIN, MAIN_W = outline("MZtech", 68, "url(#wm)")
-DOT_R = 0.0823 * 68
-DOT_X = 178 + MAIN_W + 0.06 * 68
+SUF_CLIP, S_W = outline(".es", 68, "#000000", ox=178 + MAIN_W, oy=116)
+LW = 178 + MAIN_W + S_W + 24
+LH = 168
+SUF_X = 178 + MAIN_W
 
 k = (W * 0.95) / LW  # ~95% of print width
 tx = (W - LW * k) / 2
@@ -67,7 +69,7 @@ svg = (
     f'viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">'
     f'<title id="t">MZtech tote bag print, 200 x 80 mm</title>'
     f'<desc id="d">Transparent tote-bag artwork: the MZtech lockup (trust-check '
-    f'mark with MZtech wordmark and cyan dot), no background so no border prints.</desc>'
+    f'mark with MZtech wordmark and .es in cyan gradient), no background so no border prints.</desc>'
     f"<defs>"
     f'<linearGradient id="check" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="96" y2="0">'
     f'<stop offset="0" stop-color="{CYAN}"/><stop offset="1" stop-color="{SKY}"/></linearGradient>'
@@ -77,11 +79,13 @@ svg = (
     f'<stop offset="0" stop-color="{NAVY}"/><stop offset="1" stop-color="{BLUE}"/></linearGradient>'
     f'<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">'
     f'<stop offset="0" stop-color="{CYAN}"/><stop offset="1" stop-color="{SKY}"/></linearGradient>'
+    f'<clipPath id="sufClip">{SUF_CLIP}</clipPath>'
     f"</defs>"
     f'<g transform="translate({tx:.1f},{ty:.1f}) scale({k:.4f})">'
     f'<g transform="translate(24,24)">{mark("url(#pillar)")}</g>'
     f'<g transform="translate(178,116)">{MAIN}</g>'
-    f'<circle cx="{DOT_X:.2f}" cy="{116 - DOT_R:.2f}" r="{DOT_R:.2f}" fill="url(#accent)"/>'
+    f'<rect x="{SUF_X - 2:.2f}" y="50" width="{S_W + 4:.2f}" height="120" '
+    f'fill="url(#accent)" clip-path="url(#sufClip)"/>'
     f"</g></svg>"
 )
 
