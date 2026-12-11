@@ -140,18 +140,31 @@ def build_lockup():
 
 
 def build_web():
-    """Vivid gradient with the single-line MZtech.es wordmark (web address)."""
+    """Vivid gradient with the white mark above and the MZtech.es wordmark
+    below (web address) — stacked, centered for the round cut."""
     tf = -0.015
 
     def w(t, f):
         return outline(t, f, "#000000", tf)[1]
 
-    target = S * 0.88
+    target = S * 0.82
     fs = target / (w("MZtech", 100) / 100 + w(".es", 100) / 100)
     main, main_w = outline("MZtech", fs, WHITE, tf)
     suf, suf_w = outline(".es", fs, CYAN, tf)
     x0 = (S - main_w - suf_w) / 2
-    baseline = S / 2 + 0.70 * fs / 2
+    cap = 0.70 * fs
+    baseline = 0
+
+    # Mark above the wordmark, both centered on the canvas
+    mark_s = 4.7  # mark height ~37% of the canvas
+    mark_w = 87 * mark_s
+    gap = 0.16 * S
+    block = 89 * mark_s + gap + cap
+    top = (S - block) / 2
+    tx = S / 2 - 60 * mark_s
+    ty = top - 14.5 * mark_s
+    baseline = top + 89 * mark_s + gap + cap
+    x0 = (S - main_w - suf_w) / 2
     x_suf = x0 + main_w
     # ".es" in cyan->sky, applied via a clip rect in root coordinates
     suf_clip, _ = outline(".es", fs, "#000000", tf, ox=x_suf, oy=baseline)
@@ -163,6 +176,7 @@ def build_web():
     )
     body = (
         VIVID_BG
+        + f'<g transform="translate({tx:.1f},{ty:.1f}) scale({mark_s:.3f})">{mark(WHITE)}</g>'
         + f'<g transform="translate({x0:.1f},{baseline:.1f})">{main}</g>'
         + f'<rect width="{S}" height="{S}" fill="url(#suffix)" clip-path="url(#suffixClip)"/>'
     )
