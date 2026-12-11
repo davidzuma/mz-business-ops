@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_DIR = ROOT / "templates" / "proposal" / "fonts"
-LOGO = ROOT / "media" / "mztechlogo.png"
+LOGO = ROOT / "assets" / "brand" / "logo" / "lockup.svg"
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
 
 
@@ -57,7 +57,8 @@ def build(data: dict, input_path: Path, output_dir: Path) -> tuple[Path, Path]:
     fonts_out = output_dir / "fonts"
     assets_dir.mkdir(parents=True, exist_ok=True)
     fonts_out.mkdir(parents=True, exist_ok=True)
-    logo_out = assets_dir / "mztechlogo.png"
+    logo_name = f"mztechlogo{LOGO.suffix.lower()}"
+    logo_out = assets_dir / logo_name
     shutil.copy2(LOGO, logo_out)
     neutral_badge = assets_dir / "cert-neutral.svg"
     neutral_badge.write_text(
@@ -69,13 +70,21 @@ def build(data: dict, input_path: Path, output_dir: Path) -> tuple[Path, Path]:
         </svg>""",
         encoding="utf-8",
     )
+    avatar_out = assets_dir / "avatar-anon.svg"
+    avatar_out.write_text(
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150">
+        <circle cx="100" cy="50" r="26" fill="#b9cbe4"/>
+        <path d="M100 84c-30 0-46 16-50 34-2 9 3 16 12 16h76c9 0 14-7 12-16-4-18-20-34-50-34z" fill="#b9cbe4"/>
+        </svg>""",
+        encoding="utf-8",
+    )
     for font in FONT_DIR.glob("*.woff2"):
         shutil.copy2(font, fonts_out / font.name)
 
     cover = f"""
     <section class="slide cover">
       <div class="cover-content">
-        <img class="brand-logo" src="assets/mztechlogo.png" alt="MZtech">
+        <img class="brand-logo" src="assets/{esc(logo_name)}" alt="MZtech">
         <p class="slogan">{slogan}</p>
         <div class="cover-rule"></div>
         <h1>{title}</h1>
@@ -91,15 +100,21 @@ def build(data: dict, input_path: Path, output_dir: Path) -> tuple[Path, Path]:
         summary = esc(profile.get("summary"))
         positioning = esc(profile.get("positioning"))
         daily_rate = profile.get("daily_rate")
+        rate_unit = esc(profile.get("rate_unit") or "day")
+        rate_label = esc(profile.get("rate_label") or "DAILY RATE")
         rate_html = (
-            f'<div class="rate-card"><span>DAILY RATE</span><strong>€{esc(daily_rate)}</strong><small>/ day</small></div>'
+            f'<div class="rate-card"><span>{rate_label}</span><strong>€{esc(daily_rate)}</strong><small>/ {rate_unit}</small></div>'
             if daily_rate not in (None, "")
             else ""
         )
-        photo = image_path(input_path.parent, str(profile.get("photo") or ""))
-        photo_out = assets_dir / f"profile-{index:02d}{photo.suffix.lower()}"
-        if photo.resolve() != photo_out.resolve():
-            shutil.copy2(photo, photo_out)
+        photo_raw = str(profile.get("photo") or "").strip()
+        if photo_raw:
+            photo = image_path(input_path.parent, photo_raw)
+            photo_out = assets_dir / f"profile-{index:02d}{photo.suffix.lower()}"
+            if photo.resolve() != photo_out.resolve():
+                shutil.copy2(photo, photo_out)
+        else:
+            photo_out = avatar_out
         jobs = profile.get("experience") or []
         education = profile.get("education") or []
         skills = profile.get("skills") or []
@@ -168,10 +183,10 @@ def build(data: dict, input_path: Path, output_dir: Path) -> tuple[Path, Path]:
                 <h2>Technical toolkit</h2>
                 <div class="chips">{render_list(skills, "chip")}</div>
               </section>
-              <section class="left-section cert-section">
+              {f'''<section class="left-section cert-section">
                 <h2>Certifications</h2>
                 <div class="certifications">{''.join(badge_html)}{certification_html}</div>
-              </section>
+              </section>''' if (badge_html or certification_html) else ''}
             </div>
             <div class="right-column">
               <div class="profile-heading">
@@ -212,7 +227,7 @@ html,body{{font-family:BeVietnam,Arial,sans-serif;color:var(--ink);background:va
 .slide:last-child{{page-break-after:auto;break-after:auto}}
 .cover{{background:linear-gradient(135deg,#f8fbff 0%,#eaf1fa 100%)}}
 .cover-content{{position:absolute;inset:150px 0 0;text-align:center;display:flex;align-items:center;flex-direction:column}}
-.brand-logo{{width:210px;height:210px;object-fit:contain}}
+.brand-logo{{width:430px;height:auto;object-fit:contain}}
 .slogan{{font:500 28px Poppins,sans-serif;letter-spacing:.02em;color:var(--blue);margin-top:20px}}
 .cover-rule{{width:84px;height:4px;border-radius:4px;background:var(--cyan);margin:70px 0 30px}}
 .cover h1{{font:600 60px Poppins,sans-serif;letter-spacing:-.03em;color:var(--navy)}}
