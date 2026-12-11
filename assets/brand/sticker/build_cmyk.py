@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageCms
 
 HERE = Path(__file__).resolve().parent
-DESIGNS = ["sticker-mark-54x54", "sticker-lockup-54x54"]
+DESIGNS = ["sticker-mark-54x54", "sticker-lockup-54x54", "sticker-web-54x54"]
 
 
 def main():

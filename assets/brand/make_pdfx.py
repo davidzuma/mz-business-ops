@@ -104,6 +104,8 @@ def main():
          "MZtech sticker, mark tile, 54x54 mm"),
         (Path("assets/brand/sticker/sticker-lockup-54x54-cmyk.pdf"),
          "MZtech sticker, lockup, 54x54 mm"),
+        (Path("assets/brand/sticker/sticker-web-54x54-cmyk.pdf"),
+         "MZtech sticker, web wordmark, 54x54 mm"),
     ]
     for src, title in jobs:
         stamp(src, title)
