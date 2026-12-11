@@ -19,7 +19,10 @@ from pikepdf import Array, Dictionary, Name, String
 
 ICC = Path("/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc").read_bytes()
 
-PDFX_VERSION = "PDF/X-1a:2003"
+# 360imprimir's own guide saves with the Photoshop [PDF/X-1a:2001] preset,
+# so their validator keys on the :2001 variant (PDF 1.3 based).
+PDFX_VERSION = "PDF/X-1a:2001"
+NOW = "2026-12-11T10:55:00Z"
 XMP_TEMPLATE = """<?xpacket begin="\\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="MZtech">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -28,11 +31,15 @@ XMP_TEMPLATE = """<?xpacket begin="\\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
     xmlns:xmp="http://ns.adobe.com/xap/1.0/"
     xmlns:pdf="http://ns.adobe.com/pdf/1.3/"
     xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/">
+   <dc:format>application/pdf</dc:format>
    <dc:title><rdf:Alt><rdf:li xml:lang="x-default">{title}</rdf:li></rdf:Alt></dc:title>
+   <xmp:CreateDate>{now}</xmp:CreateDate>
+   <xmp:ModifyDate>{now}</xmp:ModifyDate>
+   <xmp:MetadataDate>{now}</xmp:MetadataDate>
    <xmp:CreatorTool>MZtech print pipeline</xmp:CreatorTool>
    <pdf:Producer>MZtech print pipeline (pikepdf)</pdf:Producer>
    <pdfxid:GTS_PDFXVersion>{version}</pdfxid:GTS_PDFXVersion>
-   <pdfx:GTS_PDFXConformance>{version}</pdfx:GTS_PDFXConformance>
+   <pdfxid:GTS_PDFXConformance>{version}</pdfxid:GTS_PDFXConformance>
   </rdf:Description>
  </rdf:RDF>
 </x:xmpmeta>
@@ -70,7 +77,7 @@ def stamp(src: Path, title: str):
         info[Name("/Trapped")] = Name("/False")
 
     # XMP identification
-    xmp = XMP_TEMPLATE.format(title=title, version=PDFX_VERSION)
+    xmp = XMP_TEMPLATE.format(title=title, version=PDFX_VERSION, now=NOW)
     pdf.Root.Metadata = pdf.make_stream(xmp.encode("utf-8"))
     pdf.Root.Metadata[Name("/Type")] = Name("/Metadata")
     pdf.Root.Metadata[Name("/Subtype")] = Name("/XML")
