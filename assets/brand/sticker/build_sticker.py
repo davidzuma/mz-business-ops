@@ -58,6 +58,29 @@ VIVID_BG = (
 )
 
 
+LIGHT_DEFS = (
+    '<linearGradient id="lbase" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#dfe9f7"/>'
+    '<stop offset=".62" stop-color="#eef3fa"/>'
+    '<stop offset="1" stop-color="#eef3fa"/></linearGradient>'
+    '<radialGradient id="lsky" gradientUnits="userSpaceOnUse" cx="190" cy="-60" r="740">'
+    f'<stop offset="0" stop-color="{SKY}" stop-opacity=".50"/>'
+    '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>'
+    '<radialGradient id="lnavy" gradientUnits="userSpaceOnUse" cx="1120" cy="-110" r="900">'
+    f'<stop offset="0" stop-color="{NAVY}" stop-opacity=".55"/>'
+    '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>'
+    '<radialGradient id="lblue" gradientUnits="userSpaceOnUse" cx="700" cy="-50" r="640">'
+    f'<stop offset="0" stop-color="{BLUE}" stop-opacity=".38"/>'
+    '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>'
+)
+LIGHT_BG = (
+    f'<rect width="{S}" height="{S}" fill="url(#lbase)"/>'
+    f'<rect width="{S}" height="{S}" fill="url(#lsky)"/>'
+    f'<rect width="{S}" height="{S}" fill="url(#lnavy)"/>'
+    f'<rect width="{S}" height="{S}" fill="url(#lblue)"/>'
+)
+
+
 def mark(pillar: str, check: str = "url(#check)"):
     return (
         '<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">'
@@ -142,23 +165,42 @@ def build_lockup():
 def build_web():
     """Vivid gradient with the white mark above and the MZtech.es wordmark
     below (web address) — stacked, centered for the round cut."""
+    import math
+
     tf = -0.015
 
     def w(t, f):
         return outline(t, f, "#000000", tf)[1]
 
-    target = S * 0.82
-    fs = target / (w("MZtech", 100) / 100 + w(".es", 100) / 100)
-    main, main_w = outline("MZtech", fs, WHITE, tf)
+    # Fit the stacked block inside the safety circle (~86% of the diameter):
+    # iterate the text size down until text and mark clear the chord widths.
+    rs = 0.86 * S / 2
+    margin = 35
+    mark_s = 3.9
+    gap = 0.12 * S
+    fs = 200.0
+    while fs > 60:
+        cap = 0.70 * fs
+        mark_h, mark_w = 89 * mark_s, 87 * mark_s
+        block = mark_h + gap + cap
+        top = (S - block) / 2
+        baseline = top + mark_h + gap + cap
+        d_text = abs((baseline - cap / 2) - S / 2)
+        d_mark = abs((top + mark_h / 2) - S / 2)
+        half_text = (w("MZtech", fs) + w(".es", fs)) / 2 + margin
+        chord_text = math.sqrt(max(rs**2 - d_text**2, 0))
+        chord_mark = math.sqrt(max(rs**2 - d_mark**2, 0))
+        if half_text <= chord_text and mark_w / 2 + margin <= chord_mark:
+            break
+        fs -= 4
+    main, main_w = outline("MZtech", fs, NAVY, tf)
     suf, suf_w = outline(".es", fs, CYAN, tf)
     x0 = (S - main_w - suf_w) / 2
     cap = 0.70 * fs
     baseline = 0
 
     # Mark above the wordmark, both centered on the canvas
-    mark_s = 4.7  # mark height ~37% of the canvas
     mark_w = 87 * mark_s
-    gap = 0.16 * S
     block = 89 * mark_s + gap + cap
     top = (S - block) / 2
     tx = S / 2 - 60 * mark_s
@@ -175,13 +217,13 @@ def build_web():
         f'<clipPath id="suffixClip">{suf_clip}</clipPath>'
     )
     body = (
-        VIVID_BG
-        + f'<g transform="translate({tx:.1f},{ty:.1f}) scale({mark_s:.3f})">{mark(WHITE)}</g>'
+        LIGHT_BG
+        + f'<g transform="translate({tx:.1f},{ty:.1f}) scale({mark_s:.3f})">{mark("url(#pillar)")}</g>'
         + f'<g transform="translate({x0:.1f},{baseline:.1f})">{main}</g>'
         + f'<rect width="{S}" height="{S}" fill="url(#suffix)" clip-path="url(#suffixClip)"/>'
     )
     name = "sticker-web-54x54"
-    (HERE / f"{name}.svg").write_text(svg_doc(body, DEFS + VIVID_DEFS + sg))
+    (HERE / f"{name}.svg").write_text(svg_doc(body, DEFS + LIGHT_DEFS + sg))
     png = HERE / f"{name}.png"
     subprocess.run(
         ["rsvg-convert", "--format=png", "--width=2552", "--height=2552",
