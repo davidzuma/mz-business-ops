@@ -20,6 +20,8 @@ FILES = [
     "assets/brand/bag/bag-lockup-200x80-pdfx.pdf",
     "assets/brand/mug/mug-faces-195x85-pdfx.pdf",
     "assets/brand/mug/mug-band-195x85-pdfx.pdf",
+    "assets/brand/sticker/sticker-mark-54x54-pdfx.pdf",
+    "assets/brand/sticker/sticker-lockup-54x54-pdfx.pdf",
 ]
 
 

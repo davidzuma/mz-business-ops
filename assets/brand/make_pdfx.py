@@ -100,6 +100,10 @@ def main():
          "MZtech mug, faces design, 195x85 mm"),
         (Path("assets/brand/mug/mug-band-195x85-cmyk.pdf"),
          "MZtech mug, band design, 195x85 mm"),
+        (Path("assets/brand/sticker/sticker-mark-54x54-cmyk.pdf"),
+         "MZtech sticker, mark tile, 54x54 mm"),
+        (Path("assets/brand/sticker/sticker-lockup-54x54-cmyk.pdf"),
+         "MZtech sticker, lockup, 54x54 mm"),
     ]
     for src, title in jobs:
         stamp(src, title)
